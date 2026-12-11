@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciclo Urbano — Plataforma Municipal-Vecinal de Reciclaje</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra Superior Institucional (30% Azul) + Centro de Privacidad -->
+  <header class="topbar" role="banner">
+    <div class="topbar-brand">
+      <span class="brand-icon" aria-hidden="true">♻️</span>
+      <div>
+        <h1>Ciclo Urbano</h1>
+        <p class="brand-sub">Gestión Municipal-Vecinal de Residuos Aprovechables</p>
+      </div>
+    </div>
+
+    <nav class="view-switcher" aria-label="Selector de pantallas por segmento">
+      <button class="tab-btn active" data-view="all" aria-pressed="true">Ver las 3 pantallas</button>
+      <button class="tab-btn" data-view="s1" aria-pressed="false">1. Hogares</button>
+      <button class="tab-btn" data-view="s2" aria-pressed="false">2. Operadores</button>
+      <button class="tab-btn" data-view="s3" aria-pressed="false">3. Supervisores</button>
+    </nav>
+
+    <button id="openPrivacyBtn" class="privacy-btn" aria-haspopup="dialog" aria-controls="privacyModal">
+      🔒 Centro de privacidad
+    </button>
+  </header>
+
+  <!-- Leyenda Paleta 60-30-10 -->
+  <section class="palette-bar" aria-label="Referencia de paleta accesible 60-30-10">
+    <span><strong>Paleta 60-30-10:</strong></span>
+    <span class="swatch-item"><i class="swatch s-60"></i> 60% Gris claro (#F1F5F9)</span>
+    <span class="swatch-item"><i class="swatch s-30"></i> 30% Azul institucional (#1E3A8A)</span>
+    <span class="swatch-item"><i class="swatch s-10"></i> 10% Verde acción (#047857 · Contraste 5.48:1)</span>
+  </section>
+
+  <!-- Contenedor Principal de las 3 Pantallas -->
+  <main id="screensContainer" class="screens-grid view-all">
+
+    <!-- =========================================================
+         PANTALLA 1: SEGMENTO 1 - PERSONAS EN SUS HOGARES (MÓVIL)
+         ========================================================= -->
+    <article id="screen-s1" class="device-frame mobile-frame" aria-labelledby="title-s1">
+      <div class="device-header">
+        <span class="badge-segment">S1 · Hogares (Móvil)</span>
+        <button class="mini-privacy-link" data-open-privacy>🔒 Privacidad</button>
+      </div>
+
+      <div class="app-bar">
+        <h2 id="title-s1">Mi Entrega Vecinal</h2>
+        <span class="status-pill ok">Distrito Activo</span>
+      </div>
+
+      <div class="screen-body">
+        <!-- Tarjeta Recordatorio + Ubicación + Botón Resumen Lenguaje No Técnico -->
+        <section class="card reminder-card" aria-label="Recordatorio y punto de entrega">
+          <div class="card-top">
+            <span class="tag-blue">📍 Punto Vecinal Parque Central</span>
+            <span class="time-text">Hoy · 16:00 – 18:00</span>
+          </div>
+          <p class="location-detail">Av. Los Alisos cdra. 4 (frente a la caseta vecinal)</p>
+
+          <div class="simple-lang-box">
+            <div class="simple-lang-header">
+              <span class="label-small">Instrucciones de preparación:</span>
+              <button id="toggleSimpleLangBtn" class="btn-outline-blue btn-sm" aria-expanded="false">
+                📄 Resumen en palabras simples
+              </button>
+            </div>
+            <p id="instructionText" class="instruction-copy">
+              Residuos inorgánicos aprovechables (polietileno tereftalato PET-1, cartón corrugado limpio y hojalata) libres de lixiviados o materia orgánica.
+            </p>
+          </div>
+        </section>
+
+        <!-- Funcionalidad IA: Clasificador "¿Esto se recicla?" con explicación y control -->
+        <section class="card ai-card" aria-label="Asistente IA de clasificación">
+          <div class="ai-header">
+            <span>🤖 <strong>IA: ¿Esto se recicla?</strong></span>
+            <button id="toggleAiWhyS1" class="link-btn" aria-expanded="false">¿Por qué?</button>
+          </div>
+
+          <label for="materialSelect" class="sr-only">Selecciona un residuo para verificar</label>
+          <div class="ai-input-row">
+            <select id="materialSelect" class="select-control">
+              <option value="pet">Botella de plástico (enjuagada y aplastada)</option>
+              <option value="carton">Caja de cartón seca y doblada</option>
+              <option value="pizza">Caja de pizza con grasa de queso</option>
+              <option value="vidrio">Frasco de vidrio limpio sin tapa</option>
+            </select>
+          </div>
+
+          <div id="aiResultS1" class="ai-result valid" role="status">
+            ✔ <strong>Sí se recicla (Contenedor Azul/Blanco).</strong> Listo para entregar.
+          </div>
+
+          <div id="aiWhyBoxS1" class="ai-why-box hidden">
+            <strong>Explicación de la IA:</strong> La ordenanza municipal acepta envases PET-1 sin restos líquidos porque no contaminan el lote de cartón durante el traslado.
+            <div class="ai-override">
+              <span>¿La IA se equivocó?</span>
+              <button id="overrideMaterialBtn" class="link-btn">Corregir manualmente</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Confirmación de Pedido + Barra de Progreso Visible -->
+        <section class="card progress-card" aria-label="Estado y progreso de entrega">
+          <div id="orderConfirmationBanner" class="confirm-banner">
+            <span aria-hidden="true">✅</span>
+            <div>
+              <strong id="orderStatusTitle">Pedido #104 confirmado</strong>
+              <p id="orderStatusSub">Notificaciones activadas para tu entrega de hoy.</p>
+            </div>
+          </div>
+
+          <div class="progress-tracker" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2" aria-label="Progreso de recolección">
+            <div class="progress-line">
+              <div id="progressFill" class="progress-fill" style="width: 50%;"></div>
+            </div>
+            <div class="progress-steps">
+              <div class="step done" data-step="1"><span>1</span>Solicitado</div>
+              <div class="step active" data-step="2"><span>2</span>En camino</div>
+              <div class="step" data-step="3"><span>3</span>Recolectado</div>
+            </div>
+          </div>
+
+          <div class="action-row-s1">
+            <button id="confirmDeliveryBtn" class="btn-primary-green">
+              Confirmar entrega
+            </button>
+            <button id="advanceStepBtn" class="btn-outline-blue" title="Simular avance del camión">
+              Simular avance →
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <nav class="mobile-bottom-nav" aria-label="Navegación vecinos">
+        <span class="nav-item active">♻️ Entregar</span>
+        <span class="nav-item">📦 Mis pedidos</span>
+        <span class="nav-item">📘 Guía</span>
+      </nav>
+    </article>
+
+    <!-- =========================================================
+         PANTALLA 2: SEGMENTO 2 - OPERADORES EN CALLE (MODO 1 MANO)
+         ========================================================= -->
+    <article id="screen-s2" class="device-frame mobile-frame one-hand-frame" aria-labelledby="title-s2">
+      <div class="device-header">
+        <span class="badge-segment">S2 · Operadores (Modo 1 Mano)</span>
+        <button class="mini-privacy-link" data-open-privacy>🔒 Privacidad</button>
+      </div>
+
+      <!-- Zona Superior: Solo lectura rápida (lejos del pulgar) -->
+      <div class="app-bar">
+        <div>
+          <h2 id="title-s2">Ruta Norte · Vehículo #07</h2>
+          <span class="route-counter" id="routeCounterText">Parada 6 de 14 · 43% completado</span>
+        </div>
+        <button id="voiceReadBtn" class="btn-voice" aria-label="Leer siguiente parada en voz alta" title="Lectura por voz">
+          🔊 Voz
+        </button>
+      </div>
+
+      <div class="screen-body one-hand-layout">
+        <div class="top-readonly-zone">
+          <!-- Tarjeta de Parada Actual -->
+          <section class="card stop-current-card" aria-label="Parada actual">
+            <span class="tag-blue">PARADA ACTUAL</span>
+            <h3 id="currentStopAddress" class="big-address">Av. La Marina 420</h3>
+            <p id="currentStopDetail" class="stop-meta">3 sacos · Plástico PET y Cartón · Vecina: M. Torres</p>
+          </section>
+
+          <!-- Vista previa de Siguiente Parada -->
+          <section class="card stop-next-card" aria-label="Siguiente parada">
+            <div class="next-row">
+              <span class="next-label">SIGUIENTE PARADA:</span>
+              <span id="nextStopDist" class="dist-badge">A 350 m (2 min)</span>
+            </div>
+            <strong id="nextStopAddress" class="next-address">Jr. Libertad 118 — Punto Vecinal</strong>
+          </section>
+        </div>
+
+        <!-- Zona Inferior: Alcance del pulgar (Botones grandes y pocos) -->
+        <div class="thumb-zone" aria-label="Controles de una mano">
+          <!-- Alerta IA de Asignación Automática con Control Humano -->
+          <section id="aiRerouteBox" class="ai-reroute-card" aria-live="polite">
+            <div class="ai-reroute-top">
+              <span>🤖 <strong>IA: Asignación automática</strong></span>
+              <span class="urgent-tag">Saturación 92%</span>
+            </div>
+            <p id="aiRerouteMsg">Punto Parque Central está casi lleno. ¿Priorizarlo como siguiente parada?</p>
+            <div class="thumb-dual-buttons">
+              <button id="acceptRerouteBtn" class="btn-outline-blue btn-large">
+                Aceptar desvío
+              </button>
+              <button id="keepRouteBtn" class="btn-ghost-blue btn-large">
+                Mantener ruta
+              </button>
+            </div>
+          </section>
+
+          <!-- Botón Principal Gigante (10% Verde) -->
+          <button id="registerStopBtn" class="btn-primary-green btn-giant">
+            ✔ REGISTRAR PARADA
+          </button>
+
+          <!-- Botón Secundario Grande -->
+          <button id="reportIncidentBtn" class="btn-outline-blue btn-large full-width">
+            ⚠ Reportar incidencia en punto
+          </button>
+
+          <p id="operatorFeedback" class="operator-toast" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         PANTALLA 3: SEGMENTO 3 - SUPERVISORES CENTRO DE ACOPIO
+         ========================================================= -->
+    <article id="screen-s3" class="device-frame desktop-frame" aria-labelledby="title-s3">
+      <div class="device-header">
+        <span class="badge-segment">S3 · Supervisores Centro de Acopio</span>
+        <button class="mini-privacy-link" data-open-privacy>🔒 Centro de privacidad</button>
+      </div>
+
+      <div class="app-bar">
+        <div>
+          <h2 id="title-s3">Centro de Acopio Zona Sur</h2>
+          <span class="brand-sub">Control operativo de stock, puntos vecinales y reclamos</span>
+        </div>
+        <div class="center-status-control">
+          <span id="centerStatusBadge" class="status-pill ok">● CENTRO HABILITADO</span>
+          <button id="toggleCenterBtn" class="btn-outline-blue btn-sm">
+            Deshabilitar centro
+          </button>
+        </div>
+      </div>
+
+      <div class="screen-body desktop-grid">
+        <!-- Columna Izquierda: Conteo de Stock + Predicción IA -->
+        <div class="desktop-col">
+          <section class="card stock-card" aria-label="Control de stock del centro de acopio">
+            <div class="card-top">
+              <h3>Conteo de Stock Actual</h3>
+              <strong id="stockPercentLabel" class="stock-pct">88%</strong>
+            </div>
+
+            <p class="stock-numbers">
+              <strong id="stockKgText">880</strong> / 1,000 kg capacidad máxima
+            </p>
+
+            <div class="stock-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88" id="stockProgressBar">
+              <div id="stockBarFill" class="stock-bar-fill warning" style="width: 88%;"></div>
+            </div>
+
+            <div class="ai-stock-box">
+              <p id="aiStockPrediction">
+                🤖 <strong>IA Predictiva:</strong> Al ritmo actual de ingreso, el centro alcanzará el 100% en <strong>~1 h 20 min</strong>.
+              </p>
+              <small class="muted-note">El sistema deshabilitará nuevas asignaciones automáticamente al llegar a 1,000 kg.</small>
+            </div>
+
+            <div class="stock-sim-buttons">
+              <button id="addStockBtn" class="btn-outline-blue btn-sm">+120 kg (Ingreso camión)</button>
+              <button id="dispatchStockBtn" class="btn-outline-blue btn-sm">-200 kg (Despacho planta)</button>
+            </div>
+          </section>
+
+          <!-- Estado de Puntos Vecinales -->
+          <section class="card points-card" aria-label="Estado de puntos vecinales">
+            <div class="card-top">
+              <h3>Estado de Puntos Vecinales</h3>
+              <select id="pointFilterSelect" class="select-control select-sm" aria-label="Filtrar puntos vecinales">
+                <option value="all">Todos (4)</option>
+                <option value="critico">Críticos (≥85%)</option>
+                <option value="operativo">Operativos</option>
+              </select>
+            </div>
+
+            <ul id="vecinalPointsList" class="points-list">
+              <!-- Renderizado dinámicamente desde JS -->
+            </ul>
+          </section>
+        </div>
+
+        <!-- Columna Derecha: Menú de Reclamos con Historial y Emisión de Reportes -->
+        <div class="desktop-col">
+          <section class="card claims-card" aria-label="Reclamos y emisión de reportes">
+            <div class="card-top">
+              <h3>Reclamos e Historial</h3>
+              <span class="tag-blue" id="claimsCountBadge">3 registros</span>
+            </div>
+
+            <ul id="claimsHistoryList" class="claims-list">
+              <!-- Renderizado dinámicamente desde JS -->
+            </ul>
+
+            <form id="newReportForm" class="report-form" aria-label="Emitir nuevo reporte operativo">
+              <h4>Emitir nuevo reporte</h4>
+              <div class="form-group">
+                <label for="reportPointInput">Punto vecinal o ruta</label>
+                <select id="reportPointInput" class="select-control">
+                  <option value="Punto Parque Central">Punto Parque Central</option>
+                  <option value="Punto Mercado Norte">Punto Mercado Norte</option>
+                  <option value="Punto Plaza Bolognesi">Punto Plaza Bolognesi</option>
+                  <option value="Centro Acopio Zona Sur">Centro Acopio Zona Sur</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reportDetailInput">Detalle de la incidencia o reporte</label>
+                <input
+                  type="text"
+                  id="reportDetailInput"
+                  class="text-input"
+                  placeholder="Ej. Contenedor de cartón saturado, requiere retiro urgente"
+                  required
+                />
+              </div>
+              <button type="submit" class="btn-primary-green full-width">
+                Emitir reporte operativo
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Modal: Centro de Privacidad (Visible desde todas las pantallas) -->
+  <div id="privacyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="privacyModalTitle">🔒 Centro de Privacidad — Ciclo Urbano</h2>
+        <button id="closePrivacyBtn" class="close-modal-btn" aria-label="Cerrar centro de privacidad">✕</button>
+      </div>
+      <p class="modal-intro">
+        Controla cómo se usan tus datos en los servicios vecinales, de ruta y de inteligencia artificial.
+      </p>
+
+      <div class="privacy-options">
+        <label class="privacy-toggle">
+          <span>
+            <strong>Ubicación precisa para recolección</strong>
+            <small>Solo se comparte mientras hay una entrega o ruta activa.</small>
+          </span>
+          <input type="checkbox" checked />
+        </label>
+
+        <label class="privacy-toggle">
+          <span>
+            <strong>Asistencia por Inteligencia Artificial</strong>
+            <small>Permite sugerencias de clasificación, desvíos y alertas de stock.</small>
+          </span>
+          <input type="checkbox" checked />
+        </label>
+
+        <label class="privacy-toggle">
+          <span>
+            <strong>Historial de entregas y reportes</strong>
+            <small>Conserva trazabilidad municipal auditada por 90 días.</small>
+          </span>
+          <input type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="savePrivacyBtn" class="btn-primary-green">Guardar preferencias</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
